@@ -1,0 +1,153 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="theme-color" content="#E9E8E4" />
+    <script>
+      (() => {
+        let theme;
+        try { theme = localStorage.getItem('portfolio-theme'); } catch {}
+        if (theme !== 'light' && theme !== 'dark') {
+          theme = matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
+        }
+        document.documentElement.dataset.theme = theme;
+        document.querySelector('meta[name="theme-color"]').content =
+          theme === 'dark' ? '#191816' : '#E9E8E4';
+      })();
+    </script>
+    <style>
+      #portfolio-preloader {
+        --boot-paper: #e9e8e4;
+        --boot-ink: #151515;
+        --boot-grid: #15151526;
+        --boot-accent: #ad1818;
+        --boot-texture: url('%BASE_URL%images/textures/paper-grid-light.webp');
+        --boot-seam: 50%;
+        --boot-open: .28s cubic-bezier(.22, 1, .36, 1);
+        display: none;
+        position: fixed;
+        inset: 0;
+        z-index: 100;
+        place-items: center;
+        pointer-events: none;
+        color: var(--boot-ink);
+        overflow: hidden;
+        isolation: isolate;
+      }
+      #portfolio-preloader::before, #portfolio-preloader::after {
+        content: '';
+        position: absolute;
+        inset-inline: 0;
+        z-index: -1;
+        background-color: var(--boot-paper);
+        background-image: var(--boot-texture);
+        transition: transform var(--boot-open);
+      }
+      #portfolio-preloader::before {
+        top: 0;
+        height: calc(var(--boot-seam) + 1px);
+      }
+      #portfolio-preloader::after {
+        top: var(--boot-seam);
+        bottom: 0;
+        background-position: 0 calc(-1 * var(--boot-seam));
+      }
+      [data-theme="dark"] #portfolio-preloader {
+        --boot-paper: #191816;
+        --boot-ink: #f3efe5;
+        --boot-grid: #e9e8e429;
+        --boot-accent: #ff8178;
+        --boot-texture: url('%BASE_URL%images/textures/paper-grid-dark.webp');
+      }
+      #portfolio-preloader[data-visible] { display: grid; }
+      #portfolio-preloader[data-ready] {
+        visibility: hidden;
+        transition: visibility 0s linear .28s;
+      }
+      #portfolio-preloader[data-ready]::before { transform: translateY(-101%); }
+      #portfolio-preloader[data-ready]::after { transform: translateY(101%); }
+      .boot-lockup {
+        width: min(calc(100% - 52px), 380px);
+        transition: opacity .12s ease, transform .18s cubic-bezier(.22, 1, .36, 1);
+      }
+      #portfolio-preloader[data-visible] .boot-lockup { animation: boot-arrive .18s cubic-bezier(.22, 1, .36, 1); }
+      #portfolio-preloader[data-ready] .boot-lockup { animation: none; opacity: 0; transform: scale(.97); }
+      .boot-meta {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 12px;
+        margin: 0;
+        font: 600 10px/1.4 monospace;
+        letter-spacing: .13em;
+        text-transform: uppercase;
+      }
+      .boot-logotype {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        margin: 9px 0 10px;
+        border-block: 1px solid var(--boot-ink);
+        padding: 11px 6px 10px 0;
+      }
+      .boot-logotype strong {
+        font: 900 clamp(74px, 24vw, 137px)/.78 "Arial Black", Arial, sans-serif;
+        letter-spacing: -.14em;
+      }
+      .boot-logotype b { color: var(--boot-accent); margin-left: .08em; }
+      .boot-logotype svg { width: clamp(22px, 8vw, 41px); fill: var(--boot-accent); }
+      .boot-rule {
+        width: 58px;
+        height: 2px;
+        overflow: hidden;
+        background: var(--boot-grid);
+      }
+      .boot-rule::after {
+        content: '';
+        display: block;
+        width: 48%;
+        height: 100%;
+        background: var(--boot-accent);
+        animation: boot-sweep .7s cubic-bezier(.77, 0, .175, 1) infinite alternate;
+      }
+      #portfolio-preloader[data-ready] .boot-rule::after { animation-play-state: paused; }
+      @keyframes boot-arrive { from { opacity: 0; transform: translateY(8px); } }
+      @keyframes boot-sweep { to { transform: translateX(108%); } }
+      @media (prefers-reduced-motion: reduce) {
+        #portfolio-preloader[data-ready], #portfolio-preloader::before,
+        #portfolio-preloader::after, .boot-lockup { transition: none; }
+        #portfolio-preloader[data-visible] .boot-lockup { animation: none; }
+        .boot-rule::after { animation: none; width: 100%; }
+      }
+    </style>
+    <meta name="description" content="Personal portfolio of Wilfred Isaac C. Verzosa, an Information Technology student and aspiring software developer showcasing mobile, web, and academic projects." />
+    <meta property="og:type" content="website" />
+    <meta property="og:title" content="Wilfred Isaac Verzosa — Developer Portfolio" />
+    <meta property="og:description" content="Selected mobile, web, and academic projects by Wilfred Isaac C. Verzosa." />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <title>Wilfred Isaac Verzosa — Developer Portfolio</title>
+  </head>
+  <body>
+    <div id="portfolio-preloader" role="status">
+      <div class="boot-lockup">
+        <p class="boot-meta">Developer portfolio</p>
+        <div class="boot-logotype" aria-hidden="true">
+          <strong>WI<b>.</b></strong>
+          <svg viewBox="0 0 40 40"><path d="M20 0c3 12 8 17 20 20-12 3-17 8-20 20C17 28 12 23 0 20 12 17 17 12 20 0Z"/></svg>
+        </div>
+        <p class="boot-meta">Loading portfolio <span class="boot-rule" aria-hidden="true"></span></p>
+      </div>
+    </div>
+    <script>
+      setTimeout(() => {
+        if (location.hash && location.hash !== '#home') return;
+        const preloader = document.getElementById('portfolio-preloader');
+        if (!preloader.hasAttribute('data-ready')) preloader.dataset.visible = '';
+      }, 160);
+    </script>
+    <noscript>This portfolio requires JavaScript.</noscript>
+    <div id="root"></div>
+    <script type="module" src="/src/main.tsx"></script>
+  </body>
+</html>
