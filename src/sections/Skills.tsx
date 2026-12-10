@@ -1,7 +1,7 @@
 import { useRef, useState } from 'react'
 import { Pause, Play } from 'lucide-react'
 import { useInView } from 'motion/react'
-import { Reveal, SectionHeading, Symbols } from '../components/Editorial'
+import { Reveal, SectionHeading } from '../components/Editorial'
 import { SkillSticker } from '../components/SkillSticker'
 import { marqueeSkills, skillGroups } from '../data/skills'
 
@@ -20,11 +20,17 @@ export function Skills() {
       </div>
     </div>
     <div ref={marquee} className="marquee" data-running={visible && !paused}>
-      <div className="marquee-track" aria-hidden="true">
-        {[0, 1].map(copy => <div className="marquee-copy display" key={copy}>
-          {marqueeSkills.map(skill => <span key={skill}>{skill} <Symbols /></span>)}
-        </div>)}
-      </div>
+      {['secondary', 'primary'].map(ribbon => (
+        <div className={`marquee-ribbon marquee-ribbon--${ribbon}`} key={ribbon} aria-hidden="true">
+          <div className="marquee-track">
+            {[0, 1].map(copy => <div className="marquee-copy display" key={copy}>
+              {[...marqueeSkills, ...marqueeSkills, ...marqueeSkills].map((skill, index) => (
+                <span key={`${skill}-${index}`}>{skill}<span className="marquee-star">✦</span></span>
+              ))}
+            </div>)}
+          </div>
+        </div>
+      ))}
       <button type="button" className="marquee-control" aria-label={paused ? 'Play skills marquee' : 'Pause skills marquee'}
         onClick={() => setPaused(!paused)}>{paused ? <Play size={17} /> : <Pause size={17} />}</button>
     </div>

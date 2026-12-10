@@ -1,6 +1,6 @@
 import type { ReactNode } from 'react'
 import { m, useReducedMotion } from 'motion/react'
-import { ArrowDownToLine } from 'lucide-react'
+import { ArrowDownToLine, ArrowUpRight } from 'lucide-react'
 import { asset, portfolio } from '../data/portfolio'
 
 export function Reveal({ children, className, delay = 0 }: { children: ReactNode; className?: string; delay?: number }) {
@@ -36,17 +36,13 @@ export function Signature() {
     : <span className="hand">{portfolio.signature}</span>
 }
 
-export function CVLink() {
+export function CVLink({ view = false }: { view?: boolean }) {
+  if (view) return <a className="action action-outline" href={asset(portfolio.cv.path)} target="_blank" rel="noopener noreferrer">
+    View CV <ArrowUpRight size={17} aria-hidden="true" />
+  </a>
   return <a className="action action-outline" href={asset(portfolio.cv.path)} download
     aria-label={portfolio.cv.placeholder ? 'Download CV placeholder' : 'Download CV'}>
     Download CV <ArrowDownToLine size={17} />
     {portfolio.cv.placeholder && <span className="cv-mark">Sample</span>}
   </a>
-}
-
-export function SelectionFrame({ children }: { children: ReactNode }) {
-  return <div className="selection-frame">
-    {children}
-    {['tl', 'tc', 'tr', 'cl', 'cr', 'bl', 'bc', 'br'].map(position => <i key={position} className={`handle ${position}`} aria-hidden="true" />)}
-  </div>
 }

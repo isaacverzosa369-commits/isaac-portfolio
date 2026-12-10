@@ -41,8 +41,17 @@ export const portfolio = {
       'Supported daily office activities.',
     ],
   },
+  experienceTimeline: [
+    { year: 2026, title: 'Philippine Semiconductor & Electronics Exhibition 2026', description: 'Attended an industry exhibition exploring semiconductor and electronics technologies.' },
+    { year: 2026, title: 'PHP Web Application Framework: CodeIgniter 4', description: 'Learned web application development using the CodeIgniter 4 PHP framework.' },
+    { year: 2025, title: 'Freelance Web & Mobile Developer', description: 'Started accepting commissioned projects involving web and mobile application development.' },
+    { year: 2024, title: 'Figma Design Certificate – Samar State University', description: 'Earned a certificate in Figma, developing skills in UI/UX design and prototyping.' },
+    { year: 2023, title: 'HTML & CSS Course', description: 'Completed foundational learning in HTML and CSS for building and styling websites.' },
+    { year: 2023, title: 'Started Coding', description: 'Began exploring programming, web development, and software creation.' },
+    { year: 2022, title: 'IT Fair – MGrand Royal', description: 'Attended an IT fair to explore technology, innovation, and opportunities in the IT industry.' },
+  ],
   interests: ['Web development', 'Mobile application development', 'Software engineering', 'UI/UX design', 'Database management', 'Information technology'],
-  previewSkills: ['React', 'Flutter', 'Dart', 'Firebase', 'JavaScript', 'Tailwind CSS'],
+  honors: ['Dean’s Lister'],
   portraits: {
     illustrated: { path: 'images/portraits/wilfred-illustration.webp', alt: 'Black ink illustration of Wilfred Isaac Verzosa', placeholder: false },
     fullBody: { path: 'images/portraits/wilfred-portrait.webp', alt: 'Wilfred Isaac Verzosa in a dark suit with his arms folded', placeholder: false },
@@ -57,7 +66,7 @@ export const portfolio = {
     },
   } as Record<'illustrated' | 'fullBody' | 'cutout', Portrait>,
   signatureImage: '' as string,
-  cv: { path: 'resume/cv-placeholder.pdf', placeholder: true },
+  cv: { path: 'resume/cv-wilfred-isaac-verzosa.pdf', placeholder: false },
   contact: [
     { label: 'Email', href: 'mailto:isaacverzosa369@gmail.com' },
     { label: 'GitHub', href: 'https://github.com/isaacverzosa369-commits' },

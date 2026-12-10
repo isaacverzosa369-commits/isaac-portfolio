@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from 'react'
+import { flushSync } from 'react-dom'
 import { MoonStar, Sun } from 'lucide-react'
 
 type Theme = 'light' | 'dark'
@@ -17,7 +18,7 @@ function storedTheme(): Theme | undefined {
 function applyTheme(theme: Theme) {
   document.documentElement.dataset.theme = theme
   document.querySelector('meta[name="theme-color"]')?.setAttribute(
-    'content', theme === 'dark' ? '#191816' : '#E9E8E4',
+    'content', theme === 'dark' ? '#181818' : '#e8e8e8',
   )
 }
 
@@ -27,6 +28,7 @@ export function ThemeToggle() {
   const choice = useRef<Theme | undefined>(undefined)
   const ripple = useRef<Animation | undefined>(undefined)
   const rippleFrame = useRef(0)
+  const themeTransition = useRef<ViewTransition | undefined>(undefined)
 
   useEffect(() => {
     const media = matchMedia(preference)
@@ -54,6 +56,7 @@ export function ThemeToggle() {
     return () => {
       cancelAnimationFrame(rippleFrame.current)
       ripple.current?.cancel()
+      themeTransition.current?.skipTransition()
       media.removeEventListener('change', followSystem)
       window.removeEventListener('storage', syncStorage)
     }
@@ -89,11 +92,42 @@ export function ThemeToggle() {
   function toggleTheme(event: React.MouseEvent<HTMLButtonElement>) {
     const next = (choice.current ?? theme) === 'dark' ? 'light' : 'dark'
     choice.current = next
-    applyTheme(next)
-    setTheme(next)
     const button = event.currentTarget
     cancelAnimationFrame(rippleFrame.current)
-    rippleFrame.current = requestAnimationFrame(() => playRipple(button))
+    themeTransition.current?.skipTransition()
+    if (document.startViewTransition && !matchMedia('(prefers-reduced-motion: reduce)').matches) {
+      const root = document.documentElement
+      const bounds = button.getBoundingClientRect()
+      const x = bounds.left + bounds.width / 2
+      const y = bounds.top + bounds.height / 2
+      const radius = Math.hypot(Math.max(x, innerWidth - x), Math.max(y, innerHeight - y))
+      root.style.setProperty('--theme-reveal-x', `${x}px`)
+      root.style.setProperty('--theme-reveal-y', `${y}px`)
+      root.style.setProperty('--theme-reveal-radius', `${radius}px`)
+      root.dataset.themeReveal = ''
+      const transition = document.startViewTransition(() => {
+        if (choice.current !== next) return
+        flushSync(() => {
+          applyTheme(next)
+          setTheme(next)
+        })
+      })
+      themeTransition.current = transition
+      void transition.ready.catch(() => {})
+      const cleanup = () => {
+        if (themeTransition.current !== transition) return
+        themeTransition.current = undefined
+        delete root.dataset.themeReveal
+        root.style.removeProperty('--theme-reveal-x')
+        root.style.removeProperty('--theme-reveal-y')
+        root.style.removeProperty('--theme-reveal-radius')
+      }
+      void transition.finished.then(cleanup, cleanup)
+    } else {
+      applyTheme(next)
+      setTheme(next)
+      rippleFrame.current = requestAnimationFrame(() => playRipple(button))
+    }
     try {
       localStorage.setItem(storageKey, next)
     } catch {
