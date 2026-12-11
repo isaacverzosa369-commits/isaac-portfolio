@@ -16,8 +16,8 @@ export const portfolio = {
   location: 'Samar, Philippines',
   title: 'IT Student / Aspiring Software Developer',
   masthead: 'IT Student / Software Developer',
-  tagline: 'I design, develop, and build digital experiences.',
-  intro: 'Fourth-year BS Information Technology student passionate about software development, web technologies, and mobile applications.',
+  tagline: 'I design user-centered interfaces and develop software that solves real-world problems.',
+  intro: 'Fourth-year IT student with practical experience in web and mobile development, database management, and backend integration.',
   biography: [
     "Hi, I'm Wilfred Isaac C. Verzosa, a fourth-year Bachelor of Science in Information Technology student at Samar State University.",
     "I'm passionate about software development, web technologies, mobile application development, and creating practical digital solutions. I enjoy turning ideas into functional applications while exploring the creative side of technology.",

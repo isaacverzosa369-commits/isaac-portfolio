@@ -18,13 +18,12 @@
     </script>
     <style>
       #portfolio-cover {
-        --cover-paper: #e8e8e8;
-        --cover-ink: #151515;
-
-        --cover-accent: #404040;
-        --cover-texture: url('%BASE_URL%images/textures/paper-grid-light.webp');
-        --cover-seam: 50%;
-        --cover-open: .28s cubic-bezier(.22, 1, .36, 1);
+        --cover-paper: #ecebe2;
+        --cover-ink: #131311;
+        --cover-signal: #dcfa36;
+        --cover-grid: #13131116;
+        --cover-snap: cubic-bezier(.2, .75, .2, 1);
+        --cover-open: .42s cubic-bezier(.65, 0, .3, 1);
         display: none;
         position: fixed;
         inset: 0;
@@ -32,96 +31,120 @@
         height: 100%;
         max-width: none;
         max-height: none;
+        box-sizing: border-box;
         margin: 0;
-        padding: 0;
+        padding: clamp(16px, 5vw, 64px);
         border: 0;
         background: transparent;
-        place-items: center;
         color: var(--cover-ink);
-        overflow: hidden;
+        place-items: center;
+        overflow: auto;
         isolation: isolate;
+      }
+      [data-theme="dark"] #portfolio-cover {
+        --cover-paper: #161614;
+        --cover-ink: #ecebe2;
+        --cover-grid: #ecebe219;
       }
       #portfolio-cover::before, #portfolio-cover::after {
         content: '';
-        position: absolute;
+        position: fixed;
         inset-inline: 0;
         z-index: -1;
         background-color: var(--cover-paper);
-        background-image: var(--cover-texture);
+        background-image:
+          linear-gradient(var(--cover-grid) 1px, transparent 1px),
+          linear-gradient(90deg, var(--cover-grid) 1px, transparent 1px);
+        background-size: 32px 32px;
         transition: transform var(--cover-open);
       }
-      #portfolio-cover::before {
-        top: 0;
-        height: calc(var(--cover-seam) + 1px);
-      }
-      #portfolio-cover::after {
-        top: var(--cover-seam);
-        bottom: 0;
-        background-position: 0 calc(-1 * var(--cover-seam));
-      }
-      [data-theme="dark"] #portfolio-cover {
-        --cover-paper: #181818;
-        --cover-ink: #efefef;
-
-        --cover-accent: #d4d4d4;
-        --cover-texture: url('%BASE_URL%images/textures/paper-grid-dark.webp');
-      }
+      #portfolio-cover::before { inset-block: 0 calc(50% - 1px); }
+      #portfolio-cover::after { inset-block: 50% 0; background-attachment: fixed; }
       #portfolio-cover[open] { display: grid; }
       #portfolio-cover::backdrop { background: transparent; }
       html:has(#portfolio-cover[open]) { overflow: hidden; scrollbar-gutter: stable; }
-      #portfolio-cover[data-entered] { pointer-events: none; }
-      #portfolio-cover[data-entered]::before { transform: translateY(-101%); }
-      #portfolio-cover[data-entered]::after { transform: translateY(101%); }
+      #portfolio-cover[data-entered] { pointer-events: none; overflow: hidden; }
+      #portfolio-cover[data-entered]::before { transform: translateX(-100%); }
+      #portfolio-cover[data-entered]::after { transform: translateX(100%); }
+
       .cover-lockup {
-        width: min(calc(100% - 52px), 380px);
-        transition: opacity .12s ease, transform .18s cubic-bezier(.22, 1, .36, 1);
+        width: min(100%, 1180px);
+        container-type: inline-size;
+        border-block: 3px solid;
+        transition: opacity .16s ease, transform .22s var(--cover-snap);
       }
-      #portfolio-cover[data-entered] .cover-lockup { opacity: 0; transform: scale(.97); }
-      .cover-meta {
+      #portfolio-cover[data-entered] .cover-lockup { opacity: 0; transform: translateY(-16px); }
+      .cover-meta, .cover-footer {
         display: flex;
         align-items: center;
         justify-content: space-between;
         gap: 12px;
+      }
+      .cover-meta, .cover-role {
         margin: 0;
-        font: 600 10px/1.4 monospace;
-        letter-spacing: .13em;
+        font: 700 clamp(10px, 1.4vw, 13px)/1.35 monospace;
+        letter-spacing: .09em;
         text-transform: uppercase;
       }
-      .cover-logotype {
-        display: flex;
-        justify-content: space-between;
-        align-items: center;
-        margin: 9px 0 10px;
-        border-block: 1px solid var(--cover-ink);
-        padding: 11px 6px 10px 0;
+      .cover-meta { padding-block: 13px; }
+      .cover-meta::after {
+        content: '';
+        width: 28px;
+        height: 12px;
+        background: repeating-linear-gradient(135deg, currentColor 0 2px, transparent 2px 5px);
+        animation: cover-mark .42s .34s var(--cover-snap) both;
       }
-      .cover-logotype strong {
-        font: 900 clamp(74px, 24vw, 137px)/.78 "Arial Black", Arial, sans-serif;
-        letter-spacing: -.14em;
+      .cover-title {
+        margin: 0;
+        padding-block: .085em .13em;
+        border-block: 3px solid;
+        font: 400 min(21cqi, 29dvh)/.81 var(--display, "Arial Black", sans-serif);
+        letter-spacing: -.095em;
+        text-transform: uppercase;
       }
-      .cover-logotype b { color: var(--cover-accent); margin-left: .08em; }
-      .cover-logotype svg { width: clamp(22px, 8vw, 41px); fill: var(--cover-accent); }
+      .cover-line { display: block; overflow: hidden; padding: .045em .11em .05em 0; }
+      .cover-line > span {
+        display: block;
+        animation: cover-type .57s var(--cover-snap) both;
+      }
+      .cover-line + .cover-line > span { animation-delay: .11s; }
+      .cover-footer { padding-block: 15px; }
       .cover-enter {
         display: inline-flex;
         align-items: center;
-        gap: 16px;
-        min-height: 48px;
-        margin-top: 18px;
-        padding: 10px 14px;
-        border: 1px solid var(--cover-ink);
-        background: var(--cover-ink);
-        color: var(--cover-paper);
-        font: 700 14px/1.2 system-ui, sans-serif;
+        justify-content: space-between;
+        gap: clamp(12px, 5vw, 64px);
+        min-height: 52px;
+        padding: 10px clamp(12px, 2vw, 24px);
+        border: 2px solid #131311;
+        background: var(--cover-signal);
+        color: #131311;
+        box-shadow: 4px 4px 0 var(--cover-ink);
+        font: 800 clamp(11px, 1.45vw, 15px)/1.2 monospace;
+        text-transform: uppercase;
+        white-space: nowrap;
         cursor: pointer;
+        animation: cover-mark .36s .43s var(--cover-snap) both;
+        transition: box-shadow .1s ease, translate .1s ease;
       }
-      .cover-enter:disabled { opacity: .55; cursor: wait; }
-      .cover-enter:focus-visible { outline: 2px solid var(--cover-accent); outline-offset: 4px; }
-      .cover-enter svg { transition: transform .16s cubic-bezier(.22, 1, .36, 1); }
+      .cover-enter:disabled { cursor: wait; }
+      .cover-enter:focus-visible { outline: 2px solid var(--cover-ink); outline-offset: 7px; }
       @media (hover: hover) and (pointer: fine) {
-        .cover-enter:not(:disabled):hover svg { transform: translate(3px, -3px); }
+        .cover-enter:not(:disabled):hover { translate: -2px -2px; box-shadow: 6px 6px 0 var(--cover-ink); }
+      }
+      .cover-enter:not(:disabled):active { translate: 4px 4px; box-shadow: 0 0 0 var(--cover-ink); }
+
+      @keyframes cover-type {
+        from { transform: translateY(108%); }
+        to { transform: translateY(0); }
+      }
+      @keyframes cover-mark {
+        from { opacity: 0; transform: translateY(9px); }
+        to { opacity: 1; transform: translateY(0); }
       }
       @media (prefers-reduced-motion: reduce) {
-        #portfolio-cover::before, #portfolio-cover::after, .cover-lockup, .cover-enter svg { transition: none; }
+        #portfolio-cover::before, #portfolio-cover::after, .cover-lockup, .cover-enter { transition: none; }
+        .cover-line > span, .cover-meta::after, .cover-enter { animation: none; }
       }
     </style>
     <meta name="description" content="Personal portfolio of Wilfred Isaac C. Verzosa, an Information Technology student and aspiring software developer showcasing mobile, web, and academic projects." />
@@ -135,15 +158,18 @@
     <div id="root"></div>
     <dialog id="portfolio-cover" aria-labelledby="cover-title" data-lenis-prevent>
       <div class="cover-lockup">
-        <p class="cover-meta" id="cover-title">Wilfred Isaac Verzosa · Portfolio</p>
-        <div class="cover-logotype" aria-hidden="true">
-          <strong>WI<b>.</b></strong>
-          <svg viewBox="0 0 40 40"><path d="M20 0c3 12 8 17 20 20-12 3-17 8-20 20C17 28 12 23 0 20 12 17 17 12 20 0Z"/></svg>
+        <p class="cover-meta">Developer Portfolio</p>
+        <h1 class="cover-title" id="cover-title" aria-label="Wilfred Isaac Verzosa">
+          <span class="cover-line" aria-hidden="true"><span>Isaac</span></span>
+          <span class="cover-line" aria-hidden="true"><span>Verzosa</span></span>
+        </h1>
+        <div class="cover-footer">
+          <p class="cover-role">Web &amp; mobile development</p>
+          <button class="cover-enter" type="button" disabled>
+            Enter Portfolio
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" aria-hidden="true"><path d="M4 12h15m-7-7 7 7-7 7"/></svg>
+          </button>
         </div>
-        <button class="cover-enter" type="button" disabled>
-          Enter Portfolio
-          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 17 17 7M7 7h10v10"/></svg>
-        </button>
       </div>
     </dialog>
     <script>

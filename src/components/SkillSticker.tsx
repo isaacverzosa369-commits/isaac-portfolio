@@ -12,7 +12,7 @@ const icons: Record<string, string> = {
 
 export function SkillSticker({ skill }: { skill: string }) {
   const icon = icons[skill]
-  return <span className="skill-sticker">
+  return <span className="skill-sticker" data-brand={icon}>
     {icon ? <BrandIcon name={icon} size={19} /> : <Code size={19} aria-hidden="true" />}
     <span>{skill}</span>
   </span>

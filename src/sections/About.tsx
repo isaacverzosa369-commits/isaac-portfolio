@@ -50,17 +50,17 @@ export function About() {
             <strong>{education.degree}</strong>
             <p>{education.university} · {education.status}</p>
           </div>
+          <section className="about-interests" aria-labelledby="interests-title">
+            <h3 id="interests-title">Interests</h3>
+            <p>{portfolio.interests.join(' · ')}</p>
+          </section>
           <div className="about-signoff"><CVLink /><Signature /></div>
         </Reveal>
-        <Reveal className="about-sidebar" delay={0.1}>
-          <section className="about-experience" aria-labelledby="experience-title">
-            <h3 id="experience-title">Experience</h3>
-            <ExperienceTimeline />
-          </section>
-          <h3>Interests</h3>
-          <p>{portfolio.interests.join(' · ')}</p>
-        </Reveal>
       </div>
+      <section id="experience" className="experience" aria-labelledby="experience-title">
+        <h3 id="experience-title" className="display">EXPERIENCE.</h3>
+        <ExperienceTimeline />
+      </section>
       <section className="certificates" aria-labelledby="certificates-title">
         <h3 id="certificates-title" className="display">Certificate Gallery</h3>
         <ul className="certificate-coverflow" tabIndex={0} aria-label="Certificate previews. Use left and right arrow keys to browse."

@@ -35,12 +35,6 @@ export default function App() {
 
     function enter() {
       if (curtain.hasAttribute('data-entered')) return
-      const masthead = document.getElementById('home-title')
-      if (masthead) {
-        const { top, height } = masthead.getBoundingClientRect()
-        const seam = Math.max(0, Math.min(window.innerHeight, top + height / 2))
-        curtain.style.setProperty('--cover-seam', `${seam}px`)
-      }
       curtain.dataset.entered = ''
       setEntered(true)
       try {
@@ -49,7 +43,7 @@ export default function App() {
         // Entering still works when storage is unavailable.
       }
       if (matchMedia('(prefers-reduced-motion: reduce)').matches) closeCover()
-      else closeTimer = window.setTimeout(closeCover, 330)
+      else closeTimer = window.setTimeout(closeCover, 470)
     }
 
     function onSplitEnd(event: TransitionEvent) {

@@ -45,10 +45,8 @@ export function ExperienceTimeline() {
         {index === 0 && <span className="experience-rail" ref={rail} aria-hidden="true">
           <m.span className="experience-progress" style={{ scaleY: reduced ? 1 : scrollYProgress }} />
         </span>}
-        <div className="experience-entry">
-          <h4>{title}</h4>
-          <time className="meta" dateTime={String(year)}>{year}</time>
-        </div>
+        <time className="meta" dateTime={String(year)}>{year}</time>
+        <h4>{title}</h4>
         <p>{description}</p>
       </li>
     ))}

@@ -3,6 +3,7 @@ import { useForm } from 'react-hook-form'
 import { zodResolver } from '@hookform/resolvers/zod'
 import { z } from 'zod'
 import { Send } from 'lucide-react'
+import { portfolio } from '../data/portfolio'
 
 const schema = z.object({
   name: z.string().trim().min(1, 'Enter your name.').max(100),
@@ -21,6 +22,7 @@ const service = import.meta.env.VITE_EMAILJS_SERVICE_ID
 const template = import.meta.env.VITE_EMAILJS_TEMPLATE_ID
 const publicKey = import.meta.env.VITE_EMAILJS_PUBLIC_KEY
 const emailConfigured = Boolean(service && template && publicKey)
+const emailLink = portfolio.contact.find(({ href }) => href.startsWith('mailto:'))?.href
 
 export default function ContactForm() {
   const { register, handleSubmit, formState: { errors, isSubmitting }, reset } = useForm<z.infer<typeof schema>>({ resolver: zodResolver(schema) })
@@ -28,7 +30,13 @@ export default function ContactForm() {
 
   async function send(values: z.infer<typeof schema>) {
     if (!emailConfigured) {
-      setStatus('Email delivery is not configured. Your message has not been sent.')
+      if (!emailLink) {
+        setStatus('No contact email is available. Your draft is still here.')
+        return
+      }
+      const body = `Name: ${values.name}\r\nEmail: ${values.email}\r\n\r\n${values.message}`
+      window.location.href = `${emailLink}?subject=${encodeURIComponent(values.subject)}&body=${encodeURIComponent(body)}`
+      setStatus('Send the draft from your email app. Your message is still here if the app doesn’t open.')
       return
     }
     setStatus('')
@@ -58,9 +66,9 @@ export default function ContactForm() {
         {errors[name] && <p className="form-error" id={`error-${name}`} role="alert">{errors[name]?.message}</p>}
       </div>
     })}
-    {!emailConfigured && <p className="form-notice meta">Email delivery is currently unconfigured.</p>}
+    {!emailConfigured && <p className="form-notice meta">Opens a draft in your email app.</p>}
     <button type="submit" className="action action-primary" disabled={isSubmitting}>
-      {isSubmitting ? 'Sending…' : 'Send Message'} <Send size={17} />
+      {emailConfigured ? (isSubmitting ? 'Sending…' : 'Send Message') : 'Open Email Draft'} <Send size={17} aria-hidden="true" />
     </button>
     <p className="form-status" role="status">{status}</p>
   </form>

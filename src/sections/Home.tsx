@@ -6,6 +6,7 @@ import { CVLink } from '../components/Editorial'
 import { asset, portfolio } from '../data/portfolio'
 
 const nameWords = portfolio.name.split(' ')
+const mastheadWords = ['HELLO', 'WORLD.']
 
 export function Home({ entered }: { entered: boolean }) {
   const reduced = useReducedMotion()
@@ -25,15 +26,17 @@ export function Home({ entered }: { entered: boolean }) {
       pointerX.set((event.clientX - bounds.left - bounds.width / 2) * 0.015)
       pointerY.set((event.clientY - bounds.top - bounds.height / 2) * 0.013)
     }} onPointerLeave={() => { pointerX.set(0); pointerY.set(0) }}>
-      <p className="poster-meta meta">{portfolio.masthead}</p>
+      <p className="poster-meta meta">IT ALL STARTED WITH</p>
       <h1 className="masthead-title display" id="home-title" tabIndex={-1}>
-        <span className="sr-only">Portfolio</span>
-        {[...'PORTFOLIO'].map((letter, index) => <m.span key={index} aria-hidden="true" className="masthead-letter"
-          initial={reduced ? false : { opacity: 0, y: 25 }}
-          animate={entered ? { opacity: 1, y: 0 } : undefined}
-          transition={{ duration: reduced ? 0 : 0.48, delay: reduced ? 0 : Math.abs(index - 4) * 0.042, ease: [0.22, 1, 0.36, 1] }}>
-          {letter}
-        </m.span>)}
+        <span className="sr-only">{mastheadWords.join(' ')}</span>
+        {mastheadWords.map((word, wordIndex) => <span key={word} aria-hidden="true" className="masthead-word">
+          {[...word].map((letter, index) => <m.span key={index} className="masthead-letter"
+            initial={reduced ? false : { opacity: 0, y: 25 }}
+            animate={entered ? { opacity: 1, y: 0 } : undefined}
+            transition={{ duration: reduced ? 0 : 0.48, delay: reduced ? 0 : (wordIndex === 0 ? word.length - 1 - index : index) * 0.042, ease: [0.22, 1, 0.36, 1] }}>
+            {letter}
+          </m.span>)}
+        </span>)}
       </h1>
       <div className="hero-composition">
         <m.div className="hero-identity" initial={reduced ? false : { opacity: 0, y: 14 }}
@@ -59,7 +62,6 @@ export function Home({ entered }: { entered: boolean }) {
           </h2>
           <p className="hero-role">{portfolio.title}</p>
           <div className="hero-cv">
-            <CVLink view />
             <CVLink />
           </div>
         </m.div>
