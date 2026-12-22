@@ -4,7 +4,6 @@ import { MoonStar, Sun } from 'lucide-react'
 
 type Theme = 'light' | 'dark'
 const storageKey = 'portfolio-theme'
-const preference = '(prefers-color-scheme: dark)'
 
 function storedTheme(): Theme | undefined {
   try {
@@ -31,11 +30,10 @@ export function ThemeToggle() {
   const themeTransition = useRef<ViewTransition | undefined>(undefined)
 
   useEffect(() => {
-    const media = matchMedia(preference)
     choice.current = storedTheme()
 
     function sync() {
-      const next = choice.current ?? (media.matches ? 'dark' : 'light')
+      const next = choice.current ?? 'light'
       applyTheme(next)
       setTheme(next)
     }
@@ -46,18 +44,12 @@ export function ThemeToggle() {
       sync()
     }
 
-    function followSystem() {
-      if (!choice.current) sync()
-    }
-
     sync()
-    media.addEventListener('change', followSystem)
     window.addEventListener('storage', syncStorage)
     return () => {
       cancelAnimationFrame(rippleFrame.current)
       ripple.current?.cancel()
       themeTransition.current?.skipTransition()
-      media.removeEventListener('change', followSystem)
       window.removeEventListener('storage', syncStorage)
     }
   }, [])

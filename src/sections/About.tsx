@@ -1,102 +1,117 @@
-import { useEffect, useState } from 'react'
-import { ArrowUpRight } from 'lucide-react'
-import { CVLink, Reveal, SectionHeading, Signature } from '../components/Editorial'
+import { useInView } from 'motion/react'
+import { useEffect, useLayoutEffect, useRef, useState } from 'react'
+import { ArrowUpRight, Pause, Play } from 'lucide-react'
+import { CVLink, Reveal, SectionHeading } from '../components/Editorial'
 import { ExperienceTimeline } from '../components/ExperienceTimeline'
 import { ProfileBadge } from '../components/ProfileBadge'
 import { asset, portfolio } from '../data/portfolio'
 
 const certificates = [
-  { title: 'Cyber Awareness Challenge 2026', issuer: 'U.S. Department of Defense', date: '2026-11-28', issued: 'Nov 28, 2026', file: 'cyber-awareness-challenge-2026.pdf' },
-  { title: 'PHP Web Application Framework: CodeIgniter 4 (Intermediate)', issuer: 'DICT Regional Office 8', date: '2026-06-17', issued: 'Jun 17, 2026', file: 'codeigniter-4-intermediate.pdf' },
-  { title: 'Shade It with Figma — Workshop Participation', issuer: 'Samar State University', date: '2025-10-15', issued: 'Oct 15, 2025', file: 'figma-workshop.pdf' },
-  { title: 'Introduction to HTML', issuer: 'Sololearn', date: '2024-01-15', issued: 'Jan 15, 2024', file: 'introduction-to-html.pdf' },
-  { title: 'Introduction to CSS', issuer: 'Sololearn', date: '2024-01-15', issued: 'Jan 15, 2024', file: 'introduction-to-css.pdf' },
+  ['Introduction to HTML', 'introduction-to-html'],
+  ['Cyber Awareness Challenge 2026', 'cyber-awareness-challenge-2026'],
+  ['CodeIgniter 4 (Intermediate)', 'codeigniter-4-intermediate'],
+  ['Figma Workshop', 'figma-workshop'],
+  ['Introduction to CSS', 'introduction-to-css'],
 ]
 
-function certificateOffset(index: number, active: number) {
-  const middle = Math.floor(certificates.length / 2)
-  return (index - active + certificates.length + middle) % certificates.length - middle
+function CertificateGallery() {
+  const strip = useRef<HTMLDivElement>(null)
+  const visible = useInView(strip)
+  const [paused, setPaused] = useState(() => matchMedia('(prefers-reduced-motion: reduce)').matches)
+  const [interacting, setInteracting] = useState(false)
+
+  useLayoutEffect(() => {
+    const row = strip.current!
+    const center = () => { row.scrollLeft = (row.scrollWidth - row.clientWidth) / 2 }
+    const observer = new ResizeObserver(center)
+    observer.observe(row)
+    center()
+    return () => observer.disconnect()
+  }, [])
+
+  useEffect(() => {
+    if (!visible || paused || interacting) return
+    const row = strip.current!
+    let frame = 0
+    let last = performance.now()
+    let remainder = 0
+    function tick(now: number) {
+      const distance = remainder + Math.min(now - last, 50) * 0.034
+      last = now
+      const step = Math.floor(distance)
+      remainder = distance - step
+      if (step && !row.matches(':focus-within')) row.scrollLeft += step
+      frame = requestAnimationFrame(tick)
+    }
+    frame = requestAnimationFrame(tick)
+    return () => cancelAnimationFrame(frame)
+  }, [visible, paused, interacting])
+
+  return <section id="certificates" className="certificates" aria-labelledby="certificates-title">
+    <div className="wrap certificate-header">
+      <h3 id="certificates-title" className="display">Certificates.</h3>
+      <button type="button" aria-label={paused ? 'Play certificate gallery' : 'Pause certificate gallery'}
+        onClick={() => setPaused(!paused)}>
+        {paused ? <Play size={17} /> : <Pause size={17} />}
+      </button>
+    </div>
+    <div className="certificate-strip" ref={strip} data-lenis-prevent-horizontal=""
+      onPointerEnter={e => { if (e.pointerType === 'mouse') setInteracting(true) }}
+      onPointerLeave={() => setInteracting(false)}
+      onTouchStart={() => setPaused(true)}
+      onScroll={e => {
+        const row = e.currentTarget
+        if (row.matches(':focus-within')) return
+        const cycle = row.scrollWidth / 3
+        if (row.scrollLeft < cycle / 2) row.scrollLeft += cycle
+        else if (row.scrollLeft > cycle * 1.5) row.scrollLeft -= cycle
+      }}
+      onKeyDown={e => {
+        if (e.key !== 'ArrowLeft' && e.key !== 'ArrowRight') return
+        e.preventDefault()
+        const links = Array.from(e.currentTarget.querySelectorAll<HTMLAnchorElement>('a[tabindex="0"]'))
+        const index = links.indexOf(e.target as HTMLAnchorElement)
+        links[(index + (e.key === 'ArrowLeft' ? -1 : 1) + links.length) % links.length].focus()
+      }}>
+      {[0, 1, 2].map(copy => <div className="certificate-set" key={copy} aria-hidden={copy !== 1}>
+        {certificates.map(([title, file]) => <a key={file} tabIndex={copy === 1 ? 0 : -1}
+          href={asset('certificates/' + file + '.pdf')} target="_blank" rel="noopener noreferrer"
+          onMouseDown={e => e.preventDefault()}
+          onFocus={e => {
+            if (copy === 1) e.currentTarget.scrollIntoView({ block: 'nearest', inline: 'center' })
+          }}>
+          <img src={asset('certificates/' + file + '.jpg')} loading="lazy" decoding="async" alt="" />
+          <span>View PDF <ArrowUpRight size={15} /></span>
+          <strong>{title}</strong>
+        </a>)}
+      </div>)}
+    </div>
+  </section>
 }
 
 export function About() {
-  const { education } = portfolio
-  const [{ active: activeCertificate, previous }, setCarousel] = useState({ active: 0, previous: 0 })
-  const [autoPlay] = useState(() => !window.matchMedia('(prefers-reduced-motion: reduce)').matches)
-  const [previewFocused, setPreviewFocused] = useState(false)
-  const isRotating = autoPlay && !previewFocused
-  const certificate = certificates[activeCertificate]
-  const moveCertificate = (direction: number) => {
-    setCarousel(({ active }) => ({ active: (active + direction + certificates.length) % certificates.length, previous: active }))
-  }
-  useEffect(() => {
-    if (!isRotating) return
-    const timer = window.setTimeout(() => {
-      setCarousel(({ active }) => ({ active: (active + 1) % certificates.length, previous: active }))
-    }, 2000)
-    return () => window.clearTimeout(timer)
-  }, [activeCertificate, isRotating])
   return <section id="about" className="about section-space" aria-labelledby="about-title">
     <div className="wrap">
       <div className="about-grid">
-        <SectionHeading id="about-title" label="02 — About me" title="HELLO." />
+        <SectionHeading id="about-title" label="02 — About me" title="Behind the work." />
         <Reveal className="about-photo">
           <ProfileBadge />
         </Reveal>
         <Reveal className="biography" delay={0.05}>
           <p className="meta">{portfolio.title}</p>
           {portfolio.biography.map((paragraph, index) => <p key={paragraph} className={index === 0 ? 'lead' : undefined}>{paragraph}</p>)}
-          <div className="education">
-            <h3>Education</h3>
-            <strong>{education.degree}</strong>
-            <p>{education.university} · {education.status}</p>
-          </div>
           <section className="about-interests" aria-labelledby="interests-title">
             <h3 id="interests-title">Interests</h3>
             <p>{portfolio.interests.join(' · ')}</p>
           </section>
-          <div className="about-signoff"><CVLink /><Signature /></div>
+          <div className="about-signoff"><CVLink /></div>
         </Reveal>
       </div>
       <section id="experience" className="experience" aria-labelledby="experience-title">
-        <h3 id="experience-title" className="display">EXPERIENCE.</h3>
+        <Reveal><h3 id="experience-title">Experience <span>&amp; education.</span></h3></Reveal>
         <ExperienceTimeline />
       </section>
-      <section className="certificates" aria-labelledby="certificates-title">
-        <h3 id="certificates-title" className="display">Certificate Gallery</h3>
-        <ul className="certificate-coverflow" tabIndex={0} aria-label="Certificate previews. Use left and right arrow keys to browse."
-          onFocus={event => { if (event.target === event.currentTarget) setPreviewFocused(true) }}
-          onBlur={event => { if (event.target === event.currentTarget) setPreviewFocused(false) }}
-          onKeyDown={event => {
-            if (event.target !== event.currentTarget || (event.key !== 'ArrowLeft' && event.key !== 'ArrowRight')) return
-            event.preventDefault()
-            moveCertificate(event.key === 'ArrowLeft' ? -1 : 1)
-          }}>
-          {certificates.map(({ title, file }, index) => {
-            const offset = certificateOffset(index, activeCertificate)
-            const wrapped = Math.abs(offset - certificateOffset(index, previous)) > Math.floor(certificates.length / 2)
-            const preview = <img src={asset(`certificates/${file.replace(/\.pdf$/, '.jpg')}`)} alt="" loading="lazy" decoding="async" />
-            return <li key={file} className="certificate-slide" data-offset={offset} data-wrapped={wrapped}>
-              {offset === 0 ? (
-                <a href={asset(`certificates/${file}`)} target="_blank" rel="noopener noreferrer" aria-label={`Open ${title} certificate PDF in a new tab`}
-                  onFocus={() => setPreviewFocused(true)} onBlur={() => setPreviewFocused(false)}>{preview}</a>
-              ) : (
-                <button type="button" onClick={() => setCarousel({ active: index, previous: activeCertificate })} aria-label={`Show ${title}`} tabIndex={-1}>{preview}</button>
-              )}
-            </li>
-          })}
-        </ul>
-        <div className="certificate-caption">
-          <div className="certificate-details" aria-live={isRotating ? 'off' : 'polite'} aria-atomic="true">
-            <div className="certificate-title">
-              {certificates.map(({ title, file }) => <strong key={file} aria-hidden="true">{title}</strong>)}
-              <strong>{certificate.title}</strong>
-            </div>
-            <span className="certificate-meta">{certificate.issuer} · <time dateTime={certificate.date}>{certificate.issued}</time></span>
-            <a className="certificate-open meta" href={asset(`certificates/${certificate.file}`)} target="_blank" rel="noopener noreferrer"
-              onFocus={() => setPreviewFocused(true)} onBlur={() => setPreviewFocused(false)}>View PDF <ArrowUpRight size={14} aria-hidden="true" /></a>
-          </div>
-        </div>
-      </section>
     </div>
+    <CertificateGallery />
   </section>
 }

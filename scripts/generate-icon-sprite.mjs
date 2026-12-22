@@ -2,10 +2,29 @@ import { writeFileSync } from 'node:fs'
 import { createElement } from 'react'
 import { renderToStaticMarkup } from 'react-dom/server'
 import { FaFacebookF, FaGithub, FaLinkedinIn } from 'react-icons/fa6'
-import { SiAndroidstudio, SiCodeigniter, SiComposer, SiCss, SiDart, SiFirebase, SiFlutter, SiHtml5, SiJavascript, SiPhp, SiQgis, SiReact, SiTailwindcss, SiTypescript, SiUbuntu, SiVirtualbox, SiXampp } from 'react-icons/si'
+import { RiOpenaiFill, RiGrokAiFill } from 'react-icons/ri'
+import { SiNextdotjs, SiCapacitor, SiNodedotjs, SiExpress, SiDiscorddotjs, SiPython, SiPostgresql, SiMysql, SiVercel, SiClaude, SiGooglegemini, SiDeepseek, SiGit, SiGithubactions, SiYoutube, SiTiktok, SiAndroidstudio, SiCodeigniter, SiComposer, SiCss, SiDart, SiFirebase, SiFlutter, SiHtml5, SiJavascript, SiPhp, SiQgis, SiReact, SiTailwindcss, SiTypescript, SiUbuntu, SiVirtualbox, SiXampp } from 'react-icons/si'
 import { VscVscode } from 'react-icons/vsc'
 
 const icons = {
+  openai: RiOpenaiFill, grok: RiGrokAiFill,
+  nextjs: SiNextdotjs,
+  capacitor: SiCapacitor,
+  nodejs: SiNodedotjs,
+  express: SiExpress,
+  discordjs: SiDiscorddotjs,
+  python: SiPython,
+  postgresql: SiPostgresql,
+  mysql: SiMysql,
+  vercel: SiVercel,
+  claude: SiClaude,
+  gemini: SiGooglegemini,
+  deepseek: SiDeepseek,
+  git: SiGit,
+  githubactions: SiGithubactions,
+  youtube: SiYoutube,
+  tiktok: SiTiktok,
+
   androidstudio: SiAndroidstudio, codeigniter: SiCodeigniter, composer: SiComposer,
   css: SiCss, dart: SiDart, firebase: SiFirebase, flutter: SiFlutter, html5: SiHtml5,
   javascript: SiJavascript, php: SiPhp, qgis: SiQgis, react: SiReact,

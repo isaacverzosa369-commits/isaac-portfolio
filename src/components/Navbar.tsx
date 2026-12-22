@@ -1,61 +1,58 @@
-import { useEffect, useLayoutEffect, useRef, useState } from 'react'
-import { ArrowUpRight, Menu, X } from 'lucide-react'
+import { X } from 'lucide-react'
+import { useActiveSection } from './useActiveSection'
+﻿import { useEffect, useRef, useState } from 'react'
 import { portfolio, sections } from '../data/portfolio'
+import { BrandIcon } from './BrandIcon'
 import { ThemeToggle } from './ThemeToggle'
+import { playNavSound } from './navSound'
+import './Navbar.css'
 
-const sectionsFromBottom = [...sections].reverse()
-const movingItems = '.monogram, .nav-links a, .theme-toggle, .nav-toggle'
+const socials = portfolio.contact.filter(link => link.href && ['LinkedIn', 'GitHub'].includes(link.label)).reverse()
+
+const isDesktopMouse = (pointerType: string) => pointerType === 'mouse' && !window.matchMedia('(max-width: 640px)').matches
+
+const sectionIds = sections.map(section => section.toLowerCase())
 
 export function Navbar() {
-  const [active, setActive] = useState('home')
+  const active = useActiveSection(sectionIds, .37)
+  const [hidden, setHidden] = useState(false)
   const [open, setOpen] = useState(false)
-  const [compact, setCompact] = useState(() => window.scrollY > 80)
-  const header = useRef<HTMLElement>(null)
-  const compactState = useRef(compact)
-  const positions = useRef(new Map<HTMLElement, DOMRect>())
-  const animations = useRef<Animation[]>([])
 
-  useLayoutEffect(() => {
-    for (const animation of animations.current) animation.cancel()
-    const moves = [...positions.current].map(([element, before]) => ({
-      element, before, after: element.getBoundingClientRect(),
-    }))
-    positions.current.clear()
-    animations.current = moves.flatMap(({ element, before, after }) => {
-      if (!before.width || !after.width) return []
-      const x = before.left + before.width / 2 - after.left - after.width / 2
-      const y = before.top + before.height / 2 - after.top - after.height / 2
-      if (Math.abs(x) + Math.abs(y) < 1) return []
-      return [element.animate(
-        [{ transform: `translate(${x}px, ${y}px)` }, { transform: 'translate(0, 0)' }],
-        { duration: 260, easing: 'cubic-bezier(.22, 1, .36, 1)' },
-      )]
-    })
-  }, [compact])
+  const island = useRef<HTMLDivElement>(null)
+  useEffect(() => {
+    if (!open) return
+    function dismiss(event: PointerEvent) {
+      if (!island.current?.contains(event.target as Node)) setOpen(false)
+    }
+    document.addEventListener('pointerdown', dismiss)
+    return () => document.removeEventListener('pointerdown', dismiss)
+  }, [open])
+
+  function expand() {
+    setOpen(true)
+    playNavSound('open')
+  }
 
   useEffect(() => {
-    const update = () => {
-      const nextCompact = window.scrollY > (compactState.current ? 64 : 88)
-      if (nextCompact !== compactState.current) {
-        if (header.current && typeof Element.prototype.animate === 'function' && !matchMedia('(prefers-reduced-motion: reduce)').matches) {
-          positions.current = new Map([...header.current.querySelectorAll<HTMLElement>(movingItems)]
-            .map(element => [element, element.getBoundingClientRect()]))
-        }
-        compactState.current = nextCompact
-        setCompact(nextCompact)
+    let previous = window.scrollY
+    let distance = 0
+    let frame = 0
+    function update() {
+      frame = 0
+      const y = Math.max(0, window.scrollY)
+      const delta = y - previous
+      previous = y
+      distance = distance * delta < 0 ? delta : distance + delta
+      if (y < 80 || distance <= -4) setHidden(false)
+      else if (distance >= 9) {
+        setHidden(true)
+        setOpen(false)
       }
-      const current = sectionsFromBottom.find(section => {
-        const target = document.getElementById(section.toLowerCase())
-        return target && target.getBoundingClientRect().top <= window.innerHeight * 0.37
-      })
-      setActive(current?.toLowerCase() ?? 'home')
     }
-    const schedule = () => {
-      cancelAnimationFrame(frame)
-      for (const animation of animations.current) animation.cancel()
-      frame = requestAnimationFrame(update)
+    function schedule() {
+      if (!frame) frame = requestAnimationFrame(update)
     }
-    let frame = requestAnimationFrame(update)
+    update()
     window.addEventListener('scroll', schedule, { passive: true })
     window.addEventListener('resize', schedule)
     return () => {
@@ -65,34 +62,45 @@ export function Navbar() {
     }
   }, [])
 
-  return <header ref={header} className="site-header" data-compact={compact}>
-    <div className="wrap nav-inner">
-      <a className="monogram" href="#home" aria-label={`${portfolio.name} home`} onClick={() => setOpen(false)}>
-        {portfolio.monogram}<span>.</span>
-      </a>
-      <nav id="site-nav" className={open ? 'nav-links is-open' : 'nav-links'} aria-label="Primary"
-        onKeyDown={event => {
-          if (event.key === 'Escape' && open) {
-            setOpen(false)
-            document.querySelector<HTMLButtonElement>('.nav-toggle')?.focus()
-          }
-        }}>
-        {sections.map(section => {
-          const id = section.toLowerCase()
-          return <a key={id} href={`#${id}`} className={id === 'contact' ? 'nav-contact' : undefined}
-            aria-current={active === id ? 'location' : undefined} onClick={() => setOpen(false)}>
-            {id === 'contact' && compact
-              ? <>Let’s talk <span className="nav-contact-icon"><ArrowUpRight size={15} aria-hidden="true" /></span></>
-              : section}
-          </a>
-        })}
+  return <header className="site-header" data-hidden={hidden}
+    onBlur={e => { if (!e.currentTarget.contains(e.relatedTarget)) setOpen(false) }}
+    onKeyDown={e => {
+      if (e.key === 'Escape' && open) {
+        setOpen(false)
+        e.currentTarget.querySelector<HTMLButtonElement>('.monogram')?.focus()
+      }
+    }}>
+    <div ref={island} className="nav-inner" data-open={open}
+      onClick={event => {
+        if (!open && event.target instanceof Element && !event.target.closest('a, button')) expand()
+      }}
+      onPointerOver={event => {
+        if (!isDesktopMouse(event.pointerType)) return
+        const target = event.target as Element
+        if (!open && !target.closest('.nav-actions')) expand()
+      }}
+      onPointerLeave={event => {
+        if (isDesktopMouse(event.pointerType) && !document.documentElement.hasAttribute('data-theme-reveal')) setOpen(false)
+      }}>
+      <button className="monogram" type="button" aria-expanded={open} aria-controls="site-nav"
+        aria-label={open ? 'Close navigation' : 'Open navigation'} onClick={() => open ? setOpen(false) : expand()}>
+        <span>{portfolio.monogram}.</span>
+        <X size={17} aria-hidden="true" />
+      </button>
+      <nav id="site-nav" className="nav-links" aria-label="Primary" inert={!open}>
+        {sections.map((section, index) =>
+          <a key={section} href={'#' + section.toLowerCase()} onClick={() => setOpen(false)}
+            aria-current={active === index ? 'location' : undefined}>{section}</a>
+        )}
       </nav>
-      <div className="nav-controls">
+      <div className="nav-actions">
+        {socials.map(({ label, href }) =>
+          <a key={label} href={href} aria-label={label} target="_blank" rel="noopener noreferrer">
+            <BrandIcon name={label.toLowerCase()} size={16} />
+            <span className="nav-tip" aria-hidden="true">{portfolio.name} <span>{label}</span></span>
+          </a>
+        )}
         <ThemeToggle />
-        <button className="nav-toggle" type="button" aria-expanded={open} aria-controls="site-nav"
-          aria-label={open ? 'Close menu' : 'Open menu'} onClick={() => setOpen(!open)}>
-          {open ? <X /> : <Menu />}
-        </button>
       </div>
     </div>
   </header>

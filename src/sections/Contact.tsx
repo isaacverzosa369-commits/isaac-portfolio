@@ -11,7 +11,7 @@ export function Contact() {
   const nearForm = useInView(formSlot, { margin: '480px 0px', once: true })
   return <section id="contact" className="contact section-space" aria-labelledby="contact-title">
     <div className="wrap">
-      <SectionHeading id="contact-title" label="04 — Contact" title="LET’S WORK TOGETHER." />
+      <SectionHeading id="contact-title" label="04 — Contact" title="Let&rsquo;s build something together." />
       <div className="contact-grid">
         <div>
           <p className="contact-intro">Have an idea, project, or opportunity in mind? I’m always open to learning, collaborating, and building something meaningful.</p>

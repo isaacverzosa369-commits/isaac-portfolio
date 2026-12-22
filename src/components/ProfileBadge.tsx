@@ -1,12 +1,11 @@
-import { useId, useRef, useState } from 'react'
-import { ArrowUpRight, Award, Code2, GraduationCap, Laptop, Mail, MapPin, RotateCw } from 'lucide-react'
+import { useEffect, useId, useRef, useState, type PointerEvent } from 'react'
+import { ArrowUpRight, Award, GraduationCap, Mail, MapPin, RotateCw } from 'lucide-react'
 import { m, useInView, useMotionValue, useReducedMotion, useSpring, useTransform } from 'motion/react'
 import { asset, portfolio } from '../data/portfolio'
 import { BrandIcon } from './BrandIcon'
 import { CVLink } from './Editorial'
 
 const socialIcons: Record<string, string> = { GitHub: 'github', LinkedIn: 'linkedin', Facebook: 'facebook' }
-const badgeStack = [['react', 'React'], ['flutter', 'Flutter'], ['dart', 'Dart'], ['firebase', 'Firebase']]
 
 function BadgeEdge() {
   return <svg className="badge-edge" aria-hidden="true">
@@ -28,73 +27,77 @@ export function ProfileBadge() {
   const reflect = useMotionValue(0)
   const tiltX = useSpring(pitch, { stiffness: 170, damping: 24 })
   const tiltY = useSpring(yaw, { stiffness: 170, damping: 24 })
-  const reflectionX = useTransform(tiltY, [-7, 7], ['-18%', '18%'])
-  const reflectionY = useTransform(tiltX, [-5, 5], ['8%', '-8%'])
+  const reflectionX = useTransform(tiltY, [-7, 7], ['12%', '-12%'])
+  const reflectionY = useTransform(tiltX, [-5, 5], ['-8%', '8%'])
   const reflectionOpacity = useSpring(reflect, { stiffness: 180, damping: 25 })
-  const reflectionStyle = { x: reflectionX, y: reflectionY, opacity: reflectionOpacity }
+  const reflection = !reduced && <span className="badge-reflection">
+    <m.span style={{ x: reflectionX, y: reflectionY, opacity: reflectionOpacity }} />
+  </span>
   const badgeId = useId()
   const clipId = useId()
   const { cutout, fullBody } = portfolio.portraits
-  const resetTilt = () => { pitch.set(0); yaw.set(0); reflect.set(0) }
+  const releaseTimer = useRef<number | undefined>(undefined)
+  useEffect(() => () => window.clearTimeout(releaseTimer.current), [])
+
+  function resetTilt() {
+    window.clearTimeout(releaseTimer.current)
+    pitch.set(0)
+    yaw.set(0)
+    reflect.set(0)
+  }
+
+  function moveTilt(event: PointerEvent<HTMLDivElement>) {
+    if (reduced || !event.isPrimary) return
+    window.clearTimeout(releaseTimer.current)
+    const { left, top, width, height } = event.currentTarget.getBoundingClientRect()
+    const x = Math.max(0, Math.min(1, (event.clientX - left) / width))
+    const y = Math.max(0, Math.min(1, (event.clientY - top) / height))
+    yaw.set((x - .5) * 14)
+    pitch.set((.5 - y) * 10)
+    reflect.set(1)
+  }
 
   return <div className="profile-badge">
-    <span className="badge-strap" aria-hidden="true"><i /></span>
     <button type="button" className="badge-flip-button" aria-controls={badgeId} onClick={() => {
       resetTilt()
       setFlipped(value => !value)
     }}>
       <RotateCw size={16} aria-hidden="true" /> {flipped ? 'Show developer ID' : 'Flip for contact'}
     </button>
-    <div ref={scene} className="badge-scene" id={badgeId} data-visible={inView} data-floating={inView && !flipped} onPointerLeave={resetTilt} onPointerMove={event => {
-      if (reduced || event.pointerType !== 'mouse') return
-      const { left, top, width, height } = event.currentTarget.getBoundingClientRect()
-      yaw.set(((event.clientX - left) / width - 0.5) * 14)
-      pitch.set(-((event.clientY - top) / height - 0.5) * 10)
-      reflect.set(1)
-    }}>
+    <div ref={scene} className="badge-scene" id={badgeId} data-visible={inView}
+      onPointerDown={moveTilt} onPointerMove={moveTilt}
+      onPointerCancel={resetTilt}
+      onPointerLeave={event => { if (event.pointerType === 'mouse') resetTilt() }}
+      onPointerUp={event => {
+        if (event.pointerType !== 'mouse' && event.isPrimary) {
+          releaseTimer.current = window.setTimeout(resetTilt, 450)
+        }
+      }}>
       <m.div className="badge-tilt" style={reduced ? undefined : { rotateX: tiltX, rotateY: tiltY }}>
         <div className="badge-flipper" data-flipped={flipped}>
           <div className="badge-face badge-front" inert={flipped} aria-hidden={flipped}>
             <div className="badge-face-header">
-              <strong className="badge-monogram">{portfolio.monogram}<span>.</span></strong>
-              <span className="meta">Developer ID</span>
+              <strong className="badge-monogram">{portfolio.monogram}.</strong>
+              <span className="meta">Developer Pass</span>
             </div>
             <div className="badge-visual">
-              <div className="badge-portrait">
-                <span className="badge-watermark display" aria-hidden="true">{portfolio.monogram}.</span>
                 {cutout.crop ? (
-                  <svg viewBox="178 106 671 555" role="img" aria-label={cutout.alt}>
+                  <svg viewBox="178 106 671 660" role="img" aria-label={cutout.alt}>
                     <defs><clipPath id={clipId}><path d={cutout.crop.outline} /></clipPath></defs>
-                    <path d={cutout.crop.outline} fill="#888" stroke="#c4c4c4" strokeWidth="5" strokeLinejoin="round" />
                     <image href={asset(cutout.path)} width="1024" height="1536" clipPath={`url(#${clipId})`} />
                   </svg>
                 ) : <img src={asset(fullBody.path)} alt={fullBody.alt} width="900" height="1350" loading="lazy" />}
-              </div>
-              <ul className="badge-tags" aria-label="Profile highlights">
-                <li className="badge-tag meta"><GraduationCap size={13} aria-hidden="true" /> BSIT student</li>
-                <li className="badge-tag meta"><Laptop size={13} aria-hidden="true" /> Web &amp; mobile</li>
-                <li className="badge-tag meta"><Code2 size={13} aria-hidden="true" /> Open to OJT / Internship</li>
-              </ul>
             </div>
             <div className="badge-profile">
-              <div className="badge-identity">
-                <div><p className="meta">{portfolio.masthead}</p><p className="display badge-name">{portfolio.name}</p></div>
-                <span className="badge-chip" aria-hidden="true" />
-              </div>
-              <ul className="badge-stack" aria-label="Technology stack">
-                {badgeStack.map(([icon, label]) => <li key={icon} title={label} data-brand={icon}>
-                  <BrandIcon name={icon} size={20} /><span className="sr-only">{label}</span>
-                </li>)}
-              </ul>
-              <dl className="badge-details">
-                <div><dt className="meta">Location</dt><dd>{portfolio.location}</dd></div>
-                <div><dt className="meta">School</dt><dd>{portfolio.education.university}</dd></div>
-                <div><dt className="meta">Degree</dt><dd>BS Information Technology</dd></div>
-                <div><dt className="meta">Status</dt><dd>{portfolio.education.status}</dd></div>
-              </dl>
+              <p className="badge-name">{portfolio.name}</p>
+              <p>Web &amp; mobile developer</p>
+            </div>
+            <div className="pass-footer">
+              <div><strong>{portfolio.education.university}</strong><small>{portfolio.location}</small></div>
+              <span className="badge-id-stripes" aria-hidden="true" />
             </div>
             <span className="badge-sheen" aria-hidden="true">
-              {!reduced && <m.span className="badge-reflection" style={reflectionStyle} />}
+              {reflection}
             </span>
             <BadgeEdge />
           </div>
@@ -133,7 +136,7 @@ export function ProfileBadge() {
               </div>
             </div>
             <span className="badge-sheen" aria-hidden="true">
-              {!reduced && <m.span className="badge-reflection" style={reflectionStyle} />}
+              {reflection}
             </span>
             <BadgeEdge />
           </div>

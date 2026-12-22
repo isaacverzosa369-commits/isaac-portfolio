@@ -1,38 +1,35 @@
-import { useRef, useState } from 'react'
-import { Pause, Play } from 'lucide-react'
-import { useInView } from 'motion/react'
-import { Reveal, SectionHeading } from '../components/Editorial'
+import { projects } from '../data/projects'
 import { SkillSticker } from '../components/SkillSticker'
-import { marqueeSkills, skillGroups } from '../data/skills'
+import { skillGroups } from '../data/skills'
+
+const projectSkills = new Set(projects.flatMap(project => project.technologies.flatMap(tech => {
+  if (tech === 'Flutter (Dart)') return ['Flutter', 'Dart']
+  if (tech === 'CSS3') return ['CSS']
+  if (tech === 'Express.js') return ['Express']
+  return [tech === 'React.js' ? 'React' : tech]
+})))
 
 export function Skills() {
-  const [paused, setPaused] = useState(false)
-  const marquee = useRef<HTMLDivElement>(null)
-  const visible = useInView(marquee)
   return <section id="skills" className="skills section-space" aria-labelledby="skills-title">
-    <div className="wrap">
-      <SectionHeading id="skills-title" label="03 — Skills" title="MY TOOLKIT." />
-      <div className="skill-grid">
-        {skillGroups.map(({ title, skills }, index) => <Reveal key={title} className="skill-group" delay={(index % 3) * 0.06}>
-          <h3 className="hand">{title}</h3>
-          <ul>{skills.map(skill => <li key={skill}><SkillSticker skill={skill} /></li>)}</ul>
-        </Reveal>)}
-      </div>
-    </div>
-    <div ref={marquee} className="marquee" data-running={visible && !paused}>
-      {['secondary', 'primary'].map(ribbon => (
-        <div className={`marquee-ribbon marquee-ribbon--${ribbon}`} key={ribbon} aria-hidden="true">
-          <div className="marquee-track">
-            {[0, 1].map(copy => <div className="marquee-copy display" key={copy}>
-              {[...marqueeSkills, ...marqueeSkills, ...marqueeSkills].map((skill, index) => (
-                <span key={`${skill}-${index}`}>{skill}<span className="marquee-star">✦</span></span>
-              ))}
-            </div>)}
+    <div className="wrap skill-stack">
+      <p className="kicker"><span />Tech stack</p>
+      <h2 className="stack-heading" id="skills-title">Tools I use.</h2>
+      <p className="skill-key">Dots mark tools used in my featured projects.</p>
+      {skillGroups.map(({ title, skills }, index) => (
+        <div key={title} className="skill-group">
+          <div className="skill-label">
+            <span aria-hidden="true">{String(index + 1).padStart(2, '0')}</span>
+            <h3>{title}</h3>
+            <span>{skills.length} tools</span>
           </div>
+          <ul>{skills.map(skill => (
+            <li key={skill} data-used={projectSkills.has(skill)}>
+              <SkillSticker skill={skill} />
+              {projectSkills.has(skill) && <span className="sr-only">Used in featured projects</span>}
+            </li>
+          ))}</ul>
         </div>
       ))}
-      <button type="button" className="marquee-control" aria-label={paused ? 'Play skills marquee' : 'Pause skills marquee'}
-        onClick={() => setPaused(!paused)}>{paused ? <Play size={17} /> : <Pause size={17} />}</button>
     </div>
   </section>
 }

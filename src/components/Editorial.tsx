@@ -1,4 +1,4 @@
-import type { ReactNode } from 'react'
+import { Fragment, type ReactNode } from 'react'
 import { m, useReducedMotion } from 'motion/react'
 import { ArrowDownToLine, ArrowUpRight } from 'lucide-react'
 import { asset, portfolio } from '../data/portfolio'
@@ -15,9 +15,19 @@ export function Reveal({ children, className, delay = 0 }: { children: ReactNode
 }
 
 export function SectionHeading({ id, label, title, children }: { id: string; label: string; title: string; children?: ReactNode }) {
+  const reduced = useReducedMotion()
   return <Reveal className="section-heading">
     <p className="kicker"><span />{label}</p>
-    <h2 id={id} className="display">{title}</h2>
+    <h2 id={id} className="display">
+      {title.split(' ').map((word, i) => <Fragment key={i}>{i > 0 && ' '}<m.span
+        style={{ display: 'inline-block' }}
+        initial={reduced ? false : { opacity: 0, y: 30, rotateX: -35 }}
+        whileInView={{ opacity: 1, y: 0, rotateX: 0 }}
+        viewport={{ once: true }}
+        transition={{ duration: .62, delay: i * .06, ease: [.2, .8, .3, 1] }}>
+        {word}
+      </m.span></Fragment>)}
+    </h2>
     {children}
   </Reveal>
 }
@@ -28,12 +38,6 @@ export function Symbols({ className = '' }: { className?: string }) {
     <svg viewBox="0 0 40 40"><path d="M20 0c3 12 8 17 20 20-12 3-17 8-20 20C17 28 12 23 0 20 12 17 17 12 20 0Z" /></svg>
     <svg viewBox="0 0 40 40"><path d="M20 20C6 9 18-6 25 4c3 5 0 11-5 16 11-14 26-2 16 5-5 3-11 0-16-5 14 11 2 26-5 16-3-5 0-11 5-16C9 34-6 22 4 15c5-3 11 0 16 5Z" /></svg>
   </span>
-}
-
-export function Signature() {
-  return portfolio.signatureImage
-    ? <img className="signature-image" src={asset(portfolio.signatureImage)} alt={portfolio.signature} />
-    : <span className="hand">{portfolio.signature}</span>
 }
 
 export function CVLink({ view = false }: { view?: boolean }) {

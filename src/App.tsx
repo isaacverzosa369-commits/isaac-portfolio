@@ -1,72 +1,25 @@
-import { useEffect, useState } from 'react'
+import Cursor from './components/Cursor'
+import DotField from './components/DotField'
+import { ScrollProgress } from './components/ScrollProgress'
+import { useEffect } from 'react'
 import { LazyMotion, MotionConfig, domAnimation, useReducedMotion } from 'motion/react'
 import { Navbar } from './components/Navbar'
 import { Footer } from './components/Footer'
 import { Home } from './sections/Home'
 import { Projects } from './sections/Projects'
 import { About } from './sections/About'
-import { PortraitTransition } from './sections/PortraitTransition'
 import { Skills } from './sections/Skills'
 import { Contact } from './sections/Contact'
 
+import './portfolio.css'
+
 export default function App() {
   const reduced = useReducedMotion()
-  const [entered, setEntered] = useState(() => !document.querySelector('#portfolio-cover[open]'))
 
   useEffect(() => {
     const anchor = window.location.hash.slice(1)
     if (anchor && anchor !== 'home') {
       document.getElementById(anchor)?.scrollIntoView({ behavior: 'instant' })
-    }
-
-    const cover = document.querySelector<HTMLDialogElement>('#portfolio-cover[open]')
-    const enterButton = cover?.querySelector<HTMLButtonElement>('.cover-enter')
-    if (!cover || !enterButton) return
-    const curtain = cover
-    const button = enterButton
-    let closeTimer: number | undefined
-
-    function closeCover() {
-      window.clearTimeout(closeTimer)
-      curtain.close()
-      document.getElementById('root')?.removeAttribute('inert')
-      document.getElementById('home-title')?.focus({ preventScroll: true })
-    }
-
-    function enter() {
-      if (curtain.hasAttribute('data-entered')) return
-      curtain.dataset.entered = ''
-      setEntered(true)
-      try {
-        sessionStorage.setItem('portfolio-entered', 'true')
-      } catch {
-        // Entering still works when storage is unavailable.
-      }
-      if (matchMedia('(prefers-reduced-motion: reduce)').matches) closeCover()
-      else closeTimer = window.setTimeout(closeCover, 470)
-    }
-
-    function onSplitEnd(event: TransitionEvent) {
-      if (event.target === curtain && event.pseudoElement === '::before' && event.propertyName === 'transform') {
-        closeCover()
-      }
-    }
-
-    function onCancel(event: Event) {
-      event.preventDefault()
-      enter()
-    }
-
-    button.addEventListener('click', enter)
-    curtain.addEventListener('cancel', onCancel)
-    curtain.addEventListener('transitionend', onSplitEnd)
-    button.disabled = false
-    button.focus({ preventScroll: true })
-    return () => {
-      window.clearTimeout(closeTimer)
-      button.removeEventListener('click', enter)
-      curtain.removeEventListener('cancel', onCancel)
-      curtain.removeEventListener('transitionend', onSplitEnd)
     }
   }, [])
 
@@ -76,7 +29,7 @@ export default function App() {
     let cancelled = false
     void import('lenis').then(({ default: Lenis }) => {
       if (cancelled) return
-      const lenis = new Lenis({ autoRaf: true, anchors: { offset: -76 }, smoothWheel: true })
+      const lenis = new Lenis({ autoRaf: true, lerp: 0.1, anchors: { offset: -76 }, smoothWheel: true })
       stop = () => lenis.destroy()
     }).catch(() => {
       // Native scrolling is already available if the enhancement fails to load.
@@ -90,12 +43,14 @@ export default function App() {
   return <MotionConfig reducedMotion="user">
     <LazyMotion features={domAnimation} strict>
       <a className="skip-link" href="#main">Skip to content</a>
+      <DotField />
+      <Cursor />
+      {!reduced && <ScrollProgress />}
       <Navbar />
       <main id="main" tabIndex={-1}>
-        <Home entered={entered} />
+        <Home />
         <Projects />
         <About />
-        <PortraitTransition />
         <Skills />
         <Contact />
       </main>
