@@ -3,16 +3,6 @@ import { flushSync } from 'react-dom'
 import { MoonStar, Sun } from 'lucide-react'
 
 type Theme = 'light' | 'dark'
-const storageKey = 'portfolio-theme'
-
-function storedTheme(): Theme | undefined {
-  try {
-    const saved = localStorage.getItem(storageKey)
-    if (saved === 'dark' || saved === 'light') return saved
-  } catch {
-    // Storage can be unavailable in a private or embedded browser session.
-  }
-}
 
 function applyTheme(theme: Theme) {
   document.documentElement.dataset.theme = theme
@@ -30,27 +20,10 @@ export function ThemeToggle() {
   const themeTransition = useRef<ViewTransition | undefined>(undefined)
 
   useEffect(() => {
-    choice.current = storedTheme()
-
-    function sync() {
-      const next = choice.current ?? 'light'
-      applyTheme(next)
-      setTheme(next)
-    }
-
-    function syncStorage(event: StorageEvent) {
-      if (event.key !== null && event.key !== storageKey) return
-      choice.current = storedTheme()
-      sync()
-    }
-
-    sync()
-    window.addEventListener('storage', syncStorage)
     return () => {
       cancelAnimationFrame(rippleFrame.current)
       ripple.current?.cancel()
       themeTransition.current?.skipTransition()
-      window.removeEventListener('storage', syncStorage)
     }
   }, [])
 
@@ -119,11 +92,6 @@ export function ThemeToggle() {
       applyTheme(next)
       setTheme(next)
       rippleFrame.current = requestAnimationFrame(() => playRipple(button))
-    }
-    try {
-      localStorage.setItem(storageKey, next)
-    } catch {
-      // The selected theme still applies for the current page.
     }
   }
 
