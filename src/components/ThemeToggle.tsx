@@ -57,6 +57,11 @@ export function ThemeToggle() {
   function toggleTheme(event: React.MouseEvent<HTMLButtonElement>) {
     const next = (choice.current ?? theme) === 'dark' ? 'light' : 'dark'
     choice.current = next
+    try {
+      sessionStorage.setItem('portfolio-theme', next)
+    } catch {
+      // The toggle still works on this page without storage.
+    }
     const button = event.currentTarget
     cancelAnimationFrame(rippleFrame.current)
     themeTransition.current?.skipTransition()
